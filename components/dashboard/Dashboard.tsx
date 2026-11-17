@@ -39,7 +39,6 @@ const Dashboard: React.FC = () => {
       return `${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
   }, []);
 
-  // --- LÓGICA NUEVA: BUSCAMOS EL ÚLTIMO MES QUE TIENE DATOS ---
   const lastLoadedMonth = useMemo(() => {
       if (!isAdmin) return null;
       let latestMonth = '';
@@ -63,7 +62,7 @@ const Dashboard: React.FC = () => {
               });
           }
       });
-      return latestMonth || currentMonthYear; // Si no hay nada, muestra el actual en 0
+      return latestMonth || currentMonthYear; 
   }, [filteredLeadsForStats, isAdmin, currentMonthYear]);
 
   const financialStats = useMemo(() => {
@@ -75,7 +74,6 @@ const Dashboard: React.FC = () => {
       let totalComisionUSD = 0;
 
       filteredLeadsForStats.forEach(lead => {
-          // AHORA CALCULAMOS CON EL ÚLTIMO MES ENCONTRADO EN LUGAR DEL ACTUAL
           const isBilledThisMonth = lastLoadedMonth ? lead.billingHistory?.[lastLoadedMonth] === true : false;
           const monthData = lastLoadedMonth ? lead.billingAmounts?.[lastLoadedMonth] : null;
           
@@ -99,6 +97,11 @@ const Dashboard: React.FC = () => {
         .sort((a, b) => new Date(b.lastUpdate).getTime() - new Date(a.lastUpdate).getTime())
         .slice(0, 5); 
   }, [filteredLeadsForStats, wonStageIds]);
+
+  // --- NUEVA LÓGICA: FILTRAMOS SOLO LOS CLIENTES "VIVOS" PARA EL GRÁFICO ---
+  const activeLeadsForChart = useMemo(() => {
+      return filteredLeadsForStats.filter(lead => !wonStageIds.includes(lead.status) && !lostStageIds.includes(lead.status));
+  }, [filteredLeadsForStats, wonStageIds, lostStageIds]);
 
   const getDashboardTitle = () => {
     if (!isManager) return "Mi Dashboard";
@@ -172,9 +175,11 @@ const Dashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-            <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Prospectos por Etapa</h3>
+            {/* AQUÍ CAMBIAMOS EL TÍTULO PARA QUE SEA MÁS CLARO */}
+            <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Embudo de Ventas (En Proceso)</h3>
             <div className="h-80">
-                <LeadsByStageChart leads={filteredLeadsForStats} />
+                {/* Y AQUÍ LE PASAMOS SOLO LOS ACTIVOS AL GRÁFICO */}
+                <LeadsByStageChart leads={activeLeadsForChart} />
             </div>
         </div>
 
