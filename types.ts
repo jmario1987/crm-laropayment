@@ -51,6 +51,38 @@ export interface Equipment {
   terminals: Terminal[]; // Aquí guardaremos hasta 8 terminales por placa
 }
 
+// --- NUEVO: SISTEMA DE ENCUESTAS DINÁMICAS ---
+export type SurveyQuestionType = 'rating' | 'boolean' | 'text' | 'select';
+
+export interface SurveyQuestion {
+  id: string;
+  text: string;
+  type: SurveyQuestionType;
+  options?: string[]; // Solo si type === 'select'
+  isActive: boolean;
+  order: number;
+  createdAt: string;
+}
+
+export interface SurveyAnswer {
+  questionId: string;
+  questionText: string; // Guardamos el texto para blindar el historial
+  questionType: SurveyQuestionType;
+  value: string | number | boolean;
+}
+
+export interface LeadSurvey {
+  id: string;
+  date: string;
+  userId: string;
+  userName: string;
+  contactedPerson: string;
+  callReason: string;
+  requiresFollowUp: boolean;
+  notes: string;
+  answers: SurveyAnswer[];
+}
+
 // Definición del Prospecto (Lead)
 export type Lead = {
   // --- CAMPOS OBLIGATORIOS ---
@@ -117,6 +149,9 @@ export type Lead = {
       comisionUSD: number; 
     } 
   };
+
+  // --- NUEVO: HISTORIAL DE ENCUESTAS DE SATISFACCIÓN ---
+  surveys?: LeadSurvey[];
 };
 
 // Definición del Producto
